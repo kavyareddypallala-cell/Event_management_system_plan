@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Register | EventFlow{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-header">
+        <div class="logo-icon" style="margin: 0 auto 1rem auto; width: 44px; height: 44px; font-size: 1.3rem;">EF</div>
+        <h2 class="auth-title">Create Account</h2>
+        <p class="auth-subtitle">Join EventFlow to register for events or publish your own</p>
+    </div>
+
+    <form action="{{ url_for('register') }}" method="POST">
+        <div class="form-group">
+            <label class="form-label" for="name">Full Name</label>
+            <input type="text" id="name" name="name" class="form-control" placeholder="Alex Johnson" required autofocus>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="email">Email Address</label>
+            <input type="email" id="email" name="email" class="form-control" placeholder="you@example.com" required>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="role">Account Role</label>
+            <select id="role" name="role" class="form-select" required>
+                <option value="participant">Participant (Register & Attend Events)</option>
+                <option value="organizer">Organizer (Create & Host Events)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="password">Password</label>
+            <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required minlength="6">
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="confirm_password">Confirm Password</label>
+            <input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="••••••••" required minlength="6">
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top: 1.5rem;">Create Account</button>
+    </form>
+
+    <div style="text-align: center; margin-top: 1.5rem; font-size: 0.9rem; color: var(--text-muted);">
+        Already have an account? <a href="{{ url_for('login') }}" style="color: var(--primary); font-weight: 600;">Sign in</a>
+    </div>
+</div>
+{% endblock %}

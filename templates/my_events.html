@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}My Registered Events | EventFlow{% endblock %}
+
+{% block content %}
+<div style="max-width: 1100px; margin: 0 auto;">
+    <div class="section-header">
+        <div>
+            <h1 class="section-title">My Registered Events</h1>
+            <p style="color: var(--text-muted);">Manage your active ticket passes and feedback</p>
+        </div>
+        <a href="{{ url_for('index') }}" class="btn btn-outline btn-sm">Explore More Events</a>
+    </div>
+
+    {% if registrations %}
+        <div style="display: grid; gap: 1.5rem;">
+            {% for reg in registrations %}
+                <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.75rem; display: grid; grid-template-columns: 1fr auto; gap: 1.5rem; align-items: center;">
+                    <div>
+                        <div style="display: flex; gap: 0.75rem; align-items: center; margin-bottom: 0.5rem;">
+                            <span class="badge badge-{{ reg.category|lower }}">{{ reg.category }}</span>
+                            <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #34D399;">
+                                Status: {{ reg.registration_status }}
+                            </span>
+                            {% if reg.attendance_status == 'Checked In' %}
+                                <span class="badge" style="background: rgba(6, 182, 212, 0.15); color: #38BDF8;">
+                                    ✓ Checked In
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <h2 style="font-size: 1.4rem; margin-bottom: 0.5rem;">
+                            <a href="{{ url_for('view_event', event_id=reg.event_id) }}" style="color: var(--text-main);">
+                                {{ reg.title }}
+                            </a>
+                        </h2>
+
+                        <div style="display: flex; gap: 1.5rem; color: var(--text-muted); font-size: 0.9rem; flex-wrap: wrap;">
+                            <div>📅 <strong>Date:</strong> {{ reg.date }} at {{ reg.time }}</div>
+                            <div>📍 <strong>Venue:</strong> {{ reg.venue }}</div>
+                            <div>🎟️ <strong>Ticket ID:</strong> <code style="background: var(--bg-input); padding: 2px 6px; border-radius: 4px; color: var(--accent-cyan);">{{ reg.qr_token }}</code></div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 0.75rem; width: 180px;">
+                        <a href="{{ url_for('ticket', registration_id=reg.registration_id) }}" class="btn btn-primary btn-sm btn-block">
+                            🎟️ View Ticket Pass
+                        </a>
+                        <a href="{{ url_for('event_feedback', event_id=reg.event_id) }}" class="btn btn-secondary btn-sm btn-block">
+                            ⭐ Give Feedback
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div style="text-align: center; padding: 4rem 2rem; background: var(--bg-card); border-radius: var(--radius-lg); border: 1px solid var(--border-color);">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">🎫</div>
+            <h3 style="font-size: 1.5rem; margin-bottom: 0.5rem;">No Events Registered Yet</h3>
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Browse upcoming technology summits, workshops, and hackathons.</p>
+            <a href="{{ url_for('index') }}" class="btn btn-primary">Browse Events Now</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Event Feedback - {{ event.title }} | EventFlow{% endblock %}
+
+{% block content %}
+<div style="max-width: 850px; margin: 0 auto;">
+    <div style="margin-bottom: 1.5rem;">
+        <a href="{% if session.get('user_role') == 'organizer' %}{{ url_for('dashboard') }}{% else %}{{ url_for('my_events') }}{% endif %}" style="color: var(--text-muted); font-size: 0.9rem;">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Event Banner -->
+    <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 2rem; margin-bottom: 2rem;">
+        <span class="badge badge-{{ event.category|lower }}" style="margin-bottom: 0.5rem;">{{ event.category }}</span>
+        <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">{{ event.title }}</h1>
+        <p style="color: var(--text-muted);">📅 {{ event.date }} at {{ event.time }} | 📍 {{ event.venue }}</p>
+
+        <div style="display: flex; gap: 2rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+            <div>
+                <span style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Average Rating</span>
+                <div style="font-size: 1.8rem; font-weight: 800; color: var(--accent-amber);">
+                    ⭐ {{ avg_rating }} <span style="font-size: 1rem; color: var(--text-muted); font-weight: 400;">/ 5.0</span>
+                </div>
+            </div>
+            <div>
+                <span style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Total Responses</span>
+                <div style="font-size: 1.8rem; font-weight: 800; color: var(--text-main);">
+                    💬 {{ total_responses }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Participant Feedback Submission Form -->
+    {% if session.get('user_role') == 'participant' %}
+        <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 2rem; margin-bottom: 2.5rem;">
+            <h3 style="font-size: 1.3rem; margin-bottom: 0.5rem;">Share Your Experience</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">Help the organizer improve future events by leaving your feedback.</p>
+
+            <form action="{{ url_for('event_feedback', event_id=event.id) }}" method="POST">
+                <div class="form-group">
+                    <label class="form-label" for="rating">Rating (1 to 5 Stars) *</label>
+                    <select id="rating" name="rating" class="form-select" required>
+                        <option value="5">⭐⭐⭐⭐⭐ 5 - Excellent</option>
+                        <option value="4">⭐⭐⭐⭐ 4 - Very Good</option>
+                        <option value="3">⭐⭐⭐ 3 - Average</option>
+                        <option value="2">⭐⭐ 2 - Poor</option>
+                        <option value="1">⭐ 1 - Very Poor</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="comment">Your Feedback Comment</label>
+                    <textarea id="comment" name="comment" class="form-control" rows="4" placeholder="What did you enjoy? What could be improved?"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Submit Feedback</button>
+            </form>
+        </div>
+    {% endif %}
+
+    <!-- Reviews / Feedback List -->
+    <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 2rem;">
+        <h3 style="font-size: 1.3rem; margin-bottom: 1.5rem;">Recent Community Reviews</h3>
+
+        {% if feedback_list %}
+            <div style="display: grid; gap: 1.25rem;">
+                {% for fb in feedback_list %}
+                    <div style="background: var(--bg-input); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                            <strong style="color: var(--text-main);">{{ fb.user_name }}</strong>
+                            <span style="color: var(--accent-amber); font-weight: 700; font-size: 0.95rem;">
+                                {% for i in range(fb.rating) %}⭐{% endfor %}
+                            </span>
+                        </div>
+                        <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 0.5rem;">{{ fb.comment or 'No written comment provided.' }}</p>
+                        <span style="font-size: 0.75rem; color: var(--text-dim);">Submitted on {{ fb.created_at }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p style="color: var(--text-muted); text-align: center; padding: 2rem;">No feedback submitted for this event yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

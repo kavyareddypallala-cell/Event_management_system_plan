@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Event - {{ event.title }} | EventFlow{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto;">
+    <div style="margin-bottom: 1.5rem;">
+        <a href="{{ url_for('dashboard') }}" style="color: var(--text-muted); font-size: 0.9rem;">← Back to Dashboard</a>
+    </div>
+
+    <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 2.5rem; box-shadow: var(--shadow-subtle);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <div>
+                <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">Edit Event</h1>
+                <p style="color: var(--text-muted);">Update event parameters and operational details</p>
+            </div>
+            <a href="{{ url_for('attendance', event_id=event.id) }}" class="btn btn-secondary btn-sm">
+                📋 Manage Attendance
+            </a>
+        </div>
+
+        <form action="{{ url_for('manage_event', event_id=event.id) }}" method="POST">
+            <div class="form-group">
+                <label class="form-label" for="title">Event Title *</label>
+                <input type="text" id="title" name="title" class="form-control" value="{{ event.title }}" required>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.25rem;">
+                <div class="form-group">
+                    <label class="form-label" for="category">Category *</label>
+                    <select id="category" name="category" class="form-select" required>
+                        <option value="Technology" {% if event.category == 'Technology' %}selected{% endif %}>Technology</option>
+                        <option value="Workshop" {% if event.category == 'Workshop' %}selected{% endif %}>Workshop</option>
+                        <option value="Conference" {% if event.category == 'Conference' %}selected{% endif %}>Conference</option>
+                        <option value="Cultural" {% if event.category == 'Cultural' %}selected{% endif %}>Cultural</option>
+                        <option value="Sports" {% if event.category == 'Sports' %}selected{% endif %}>Sports</option>
+                        <option value="Other" {% if event.category == 'Other' %}selected{% endif %}>Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="status">Publication Status *</label>
+                    <select id="status" name="status" class="form-select" required>
+                        <option value="Published" {% if event.status == 'Published' %}selected{% endif %}>Published</option>
+                        <option value="Draft" {% if event.status == 'Draft' %}selected{% endif %}>Draft</option>
+                        <option value="Cancelled" {% if event.status == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="capacity">Capacity *</label>
+                    <input type="number" id="capacity" name="capacity" class="form-control" value="{{ event.capacity }}" min="1" required>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.25rem;">
+                <div class="form-group">
+                    <label class="form-label" for="date">Event Date *</label>
+                    <input type="date" id="date" name="date" class="form-control" value="{{ event.date }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="time">Event Time *</label>
+                    <input type="time" id="time" name="time" class="form-control" value="{{ event.time }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="registration_deadline">Registration Deadline *</label>
+                    <input type="date" id="registration_deadline" name="registration_deadline" class="form-control" value="{{ event.registration_deadline }}" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="venue">Venue / Location *</label>
+                <input type="text" id="venue" name="venue" class="form-control" value="{{ event.venue }}" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="description">Event Description *</label>
+                <textarea id="description" name="description" class="form-control" rows="4" required>{{ event.description }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="rules">Rules & Guidelines</label>
+                <textarea id="rules" name="rules" class="form-control" rows="3">{{ event.rules or '' }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="contact_info">Organizer Contact Information</label>
+                <input type="text" id="contact_info" name="contact_info" class="form-control" value="{{ event.contact_info or '' }}">
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 2rem; border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
+                <a href="{{ url_for('dashboard') }}" class="btn btn-outline">Cancel</a>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

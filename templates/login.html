@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Login | EventFlow{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-header">
+        <div class="logo-icon" style="margin: 0 auto 1rem auto; width: 44px; height: 44px; font-size: 1.3rem;">EF</div>
+        <h2 class="auth-title">Welcome Back</h2>
+        <p class="auth-subtitle">Sign in to your EventFlow account to manage or access tickets</p>
+    </div>
+
+    <form action="{{ url_for('login') }}" method="POST">
+        <div class="form-group">
+            <label class="form-label" for="email">Email Address</label>
+            <input type="email" id="email" name="email" class="form-control" placeholder="you@example.com" required autofocus>
+        </div>
+
+        <div class="form-group">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <label class="form-label" for="password">Password</label>
+            </div>
+            <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top: 1.5rem;">Sign In</button>
+    </form>
+
+    <div style="text-align: center; margin-top: 1.5rem; font-size: 0.9rem; color: var(--text-muted);">
+        Don't have an account? <a href="{{ url_for('register') }}" style="color: var(--primary); font-weight: 600;">Create account</a>
+    </div>
+
+    <!-- Demo Credentials Quick Hint -->
+    <div style="margin-top: 2rem; padding: 1rem; background: rgba(99, 102, 241, 0.08); border: 1px dashed var(--border-color); border-radius: var(--radius-md); font-size: 0.85rem;">
+        <strong style="color: var(--primary);">Demo Credentials:</strong><br>
+        👑 <strong>Organizer:</strong> admin@eventflow.com / admin123<br>
+        👤 <strong>Participant:</strong> test@example.com / Test123!
+    </div>
+</div>
+{% endblock %}

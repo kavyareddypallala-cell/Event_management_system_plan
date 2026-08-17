@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Digital Ticket - {{ ticket.event_title }} | EventFlow{% endblock %}
+
+{% block content %}
+<div style="max-width: 650px; margin: 2rem auto;">
+    <div style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center;">
+        <a href="{{ url_for('my_events') }}" style="color: var(--text-muted); font-size: 0.9rem;">← Back to My Events</a>
+        <button onclick="window.print()" class="btn btn-outline btn-sm">🖨️ Print / Save Ticket</button>
+    </div>
+
+    <!-- Ticket Pass Container -->
+    <div class="ticket-card">
+        <div class="ticket-header">
+            <div class="logo-brand">
+                <div class="logo-icon">EF</div>
+                <span>EventFlow Pass</span>
+            </div>
+            <span class="badge" style="background: rgba(16, 185, 129, 0.2); color: #34D399; padding: 0.35rem 0.9rem; font-size: 0.85rem;">
+                ✓ CONFIRMED PASS
+            </span>
+        </div>
+
+        <div style="margin-bottom: 1.5rem;">
+            <span class="badge badge-{{ ticket.category|lower }}" style="margin-bottom: 0.5rem;">{{ ticket.category }}</span>
+            <h2 style="font-size: 1.8rem; margin-top: 0.25rem;">{{ ticket.event_title }}</h2>
+        </div>
+
+        <div class="ticket-body">
+            <div>
+                <div style="margin-bottom: 1rem;">
+                    <span style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; font-weight: 700;">Participant Name</span>
+                    <p style="font-size: 1.1rem; font-weight: 700; color: var(--text-main);">{{ ticket.participant_name }}</p>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);">{{ ticket.participant_email }}</p>
+                </div>
+
+                <div style="margin-bottom: 1rem;">
+                    <span style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; font-weight: 700;">Date & Time</span>
+                    <p style="font-size: 0.95rem; font-weight: 600;">📅 {{ ticket.date }} at {{ ticket.time }}</p>
+                </div>
+
+                <div style="margin-bottom: 1rem;">
+                    <span style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; font-weight: 700;">Venue</span>
+                    <p style="font-size: 0.95rem; font-weight: 600;">📍 {{ ticket.venue }}</p>
+                </div>
+
+                <div>
+                    <span style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; font-weight: 700;">Registration ID / Token</span>
+                    <p style="font-family: monospace; font-size: 0.9rem; font-weight: 700; color: var(--accent-cyan); word-break: break-all;">
+                        {{ ticket.qr_token }}
+                    </p>
+                </div>
+            </div>
+
+            <!-- QR Code Section -->
+            <div style="text-align: center;">
+                <div class="qr-code-img">
+                    <img src="{{ url_for('generate_qr', token=ticket.qr_token) }}" alt="QR Code Ticket" style="width: 100%; height: 100%; object-fit: contain;">
+                </div>
+                <span style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem; display: block;">Scan for check-in</span>
+            </div>
+        </div>
+
+        <div style="border-top: 1px dashed var(--border-color); margin-top: 1.75rem; padding-top: 1rem; font-size: 0.8rem; color: var(--text-muted); text-align: center;">
+            Present this QR code or Registration ID at the venue desk for quick check-in.
+        </div>
+    </div>
+</div>
+{% endblock %}

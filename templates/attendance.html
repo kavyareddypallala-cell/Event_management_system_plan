@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance Management - {{ event.title }} | EventFlow{% endblock %}
+
+{% block content %}
+<div style="max-width: 1100px; margin: 0 auto;">
+    <div style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center;">
+        <a href="{{ url_for('dashboard') }}" style="color: var(--text-muted); font-size: 0.9rem;">← Back to Dashboard</a>
+        <a href="{{ url_for('manage_event', event_id=event.id) }}" class="btn btn-outline btn-sm">Edit Event Settings</a>
+    </div>
+
+    <!-- Header & Summary Cards -->
+    <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 2rem; margin-bottom: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+            <div>
+                <span class="badge badge-{{ event.category|lower }}" style="margin-bottom: 0.5rem;">{{ event.category }}</span>
+                <h1 style="font-size: 2rem;">{{ event.title }} — Attendance Roster</h1>
+                <p style="color: var(--text-muted);">📅 {{ event.date }} at {{ event.time }} | 📍 {{ event.venue }}</p>
+            </div>
+        </div>
+
+        <div class="stats-grid" style="margin-bottom: 0;">
+            <div class="stat-card">
+                <div class="stat-label">Total Registered</div>
+                <div class="stat-value" style="color: var(--primary);">{{ total_registered }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Checked In</div>
+                <div class="stat-value" style="color: var(--accent-emerald);">{{ checked_in_count }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Remaining</div>
+                <div class="stat-value" style="color: var(--accent-amber);">{{ remaining_count }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Check-in manual lookup form -->
+    <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 2rem;">
+        <h3 style="font-size: 1.1rem; margin-bottom: 0.75rem;">Fast QR Code Token Check-In</h3>
+        <form action="{{ url_for('checkin_by_token', event_id=event.id) }}" method="POST" style="display: flex; gap: 1rem;">
+            <input type="text" name="token" class="form-control" placeholder="Scan or enter QR Registration Token (e.g. EVT-...)" required autofocus>
+            <button type="submit" class="btn btn-primary" style="white-space: nowrap;">Check In Token</button>
+        </form>
+    </div>
+
+    <!-- Roster Table -->
+    <div class="table-container">
+        <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+            <h3 style="font-size: 1.1rem;">Registered Participants Roster</h3>
+            <span style="font-size: 0.85rem; color: var(--text-muted);">Showing {{ roster|length }} registered participants</span>
+        </div>
+
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Participant Name</th>
+                    <th>Email Address</th>
+                    <th>Registration Token</th>
+                    <th>Registered On</th>
+                    <th>Check-in Status</th>
+                    <th>Check-in Time</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if roster %}
+                    {% for item in roster %}
+                        <tr>
+                            <td><strong>{{ item.user_name }}</strong></td>
+                            <td>{{ item.user_email }}</td>
+                            <td><code style="background: var(--bg-input); padding: 3px 8px; border-radius: 4px; color: var(--accent-cyan);">{{ item.qr_token }}</code></td>
+                            <td>{{ item.registration_date }}</td>
+                            <td>
+                                {% if item.attendance_status == 'Checked In' %}
+                                    <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #34D399;">Checked In</span>
+                                {% else %}
+                                    <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #FBBF24;">Not Checked In</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ item.check_in_time or '—' }}</td>
+                            <td>
+                                {% if item.attendance_status == 'Checked In' %}
+                                    <button class="btn btn-outline btn-sm" disabled style="opacity: 0.6; cursor: default;">✓ Checked In</button>
+                                {% else %}
+                                    <form action="{{ url_for('checkin_participant', registration_id=item.registration_id) }}" method="POST" style="margin: 0;">
+                                        <button type="submit" class="btn btn-primary btn-sm">CHECK IN</button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+                            No participants have registered for this event yet.
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

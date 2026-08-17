@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}EventFlow | Smart Event Management Platform{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+</head>
+<body>
+    <!-- Top Navigation Header -->
+    <header class="app-header">
+        <div class="nav-container">
+            <a href="{{ url_for('index') }}" class="logo-brand">
+                <div class="logo-icon">EF</div>
+                <span>EventFlow</span>
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="{{ url_for('index') }}" class="nav-link">Explore Events</a></li>
+                <li><a href="{{ url_for('index') }}#about" class="nav-link">About</a></li>
+                {% if session.get('user_id') %}
+                    {% if session.get('user_role') == 'organizer' %}
+                        <li><a href="{{ url_for('dashboard') }}" class="nav-link">Dashboard</a></li>
+                        <li><a href="{{ url_for('create_event') }}" class="nav-link">Create Event</a></li>
+                    {% else %}
+                        <li><a href="{{ url_for('my_events') }}" class="nav-link">My Events</a></li>
+                    {% endif %}
+                {% endif %}
+            </ul>
+
+            <div class="nav-actions">
+                {% if session.get('user_id') %}
+                    <span style="font-size: 0.9rem; color: var(--text-muted); font-weight: 500;">
+                        👤 {{ session.get('user_name') }} ({{ session.get('user_role')|capitalize }})
+                    </span>
+                    <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm">Logout</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="btn btn-outline btn-sm">Login</a>
+                    <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">Get Started</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Body Container -->
+    <main class="main-content">
+        <!-- Flash Messages -->
+        <div class="flash-messages">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            <span>{{ message }}</span>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        <div class="footer-container">
+            <div>
+                <p>&copy; 2026 EventFlow Inc. All rights reserved. One intelligent platform to manage & experience events.</p>
+            </div>
+            <div style="display: flex; gap: 1.5rem;">
+                <a href="{{ url_for('index') }}" style="color: var(--text-muted);">Explore</a>
+                <a href="#" style="color: var(--text-muted);">Privacy</a>
+                <a href="#" style="color: var(--text-muted);">Terms</a>
+                <a href="#" style="color: var(--text-muted);">Contact</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}{{ event.title }} | EventFlow{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto;">
+    <!-- Breadcrumb Nav -->
+    <div style="margin-bottom: 1.5rem;">
+        <a href="{{ url_for('index') }}" style="color: var(--text-muted); font-size: 0.9rem;">← Back to Events</a>
+    </div>
+
+    <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 2.5rem; box-shadow: var(--shadow-subtle);">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
+            <div>
+                <span class="badge badge-{{ event.category|lower }}" style="margin-bottom: 0.75rem;">{{ event.category }}</span>
+                <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem;">{{ event.title }}</h1>
+                <p style="color: var(--text-muted); font-size: 0.95rem;">Organized by <strong>{{ event.organizer_name }}</strong></p>
+            </div>
+            
+            <div style="text-align: right;">
+                <span class="badge" style="background: rgba(99, 102, 241, 0.15); color: var(--primary); font-size: 0.85rem; padding: 0.4rem 1rem;">
+                    Status: {{ event.status }}
+                </span>
+            </div>
+        </div>
+
+        <!-- Key Meta Information Grid -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.25rem; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.5rem; margin: 2rem 0;">
+            <div>
+                <span style="color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; font-weight: 700;">Date & Time</span>
+                <p style="font-weight: 600; margin-top: 0.25rem;">📅 {{ event.date }} at {{ event.time }}</p>
+            </div>
+            <div>
+                <span style="color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; font-weight: 700;">Venue / Location</span>
+                <p style="font-weight: 600; margin-top: 0.25rem;">📍 {{ event.venue }}</p>
+            </div>
+            <div>
+                <span style="color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; font-weight: 700;">Capacity & Availability</span>
+                <p style="font-weight: 600; margin-top: 0.25rem;">👥 {{ registered_count }} / {{ event.capacity }} Registered ({{ seats_left }} seats left)</p>
+            </div>
+            <div>
+                <span style="color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; font-weight: 700;">Registration Deadline</span>
+                <p style="font-weight: 600; margin-top: 0.25rem;">⏳ {{ event.registration_deadline }}</p>
+            </div>
+        </div>
+
+        <!-- Description -->
+        <div style="margin-bottom: 2.5rem;">
+            <h3 style="font-size: 1.3rem; margin-bottom: 0.75rem;">About This Event</h3>
+            <p style="color: var(--text-muted); line-height: 1.7; white-space: pre-line;">{{ event.description }}</p>
+        </div>
+
+        <!-- Rules & Guidelines -->
+        {% if event.rules %}
+        <div style="margin-bottom: 2.5rem;">
+            <h3 style="font-size: 1.3rem; margin-bottom: 0.75rem;">Event Rules & Guidelines</h3>
+            <div style="background: rgba(255, 255, 255, 0.02); border-left: 3px solid var(--primary); padding: 1rem 1.25rem; border-radius: 0 var(--radius-md) var(--radius-md) 0; color: var(--text-muted); font-size: 0.95rem; white-space: pre-line;">
+                {{ event.rules }}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Contact Information -->
+        {% if event.contact_info %}
+        <div style="margin-bottom: 2.5rem;">
+            <h3 style="font-size: 1.3rem; margin-bottom: 0.5rem;">Contact Organizer</h3>
+            <p style="color: var(--text-muted); font-size: 0.95rem;">📧 {{ event.contact_info }}</p>
+        </div>
+        {% endif %}
+
+        <!-- Registration Action Card -->
+        <div style="border-top: 1px solid var(--border-color); pt-2rem; margin-top: 2.5rem; padding-top: 2rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem;">
+            <div>
+                <h4 style="font-size: 1.1rem;">Ready to attend?</h4>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">Instant confirmation and digital QR ticket provided.</p>
+            </div>
+
+            <div>
+                {% if not session.get('user_id') %}
+                    <a href="{{ url_for('login') }}" class="btn btn-primary" style="padding: 0.8rem 2rem;">LOGIN TO REGISTER</a>
+                {% elif is_registered %}
+                    <div style="display: flex; gap: 1rem; align-items: center;">
+                        <span class="btn btn-secondary" style="cursor: default; opacity: 0.9; color: var(--accent-emerald); border-color: var(--accent-emerald);">
+                            ✓ ALREADY REGISTERED
+                        </span>
+                        <a href="{{ url_for('ticket', registration_id=registration_id) }}" class="btn btn-primary">View Digital Ticket</a>
+                    </div>
+                {% elif is_deadline_passed %}
+                    <button class="btn btn-secondary" disabled style="opacity: 0.6;">REGISTRATION CLOSED</button>
+                {% elif seats_left <= 0 %}
+                    <button class="btn btn-secondary" disabled style="opacity: 0.6;">EVENT FULL</button>
+                {% else %}
+                    <form action="{{ url_for('register_event', event_id=event.id) }}" method="POST">
+                        <button type="submit" class="btn btn-primary" style="padding: 0.8rem 2rem;">REGISTER NOW</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
